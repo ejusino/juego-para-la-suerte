@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Generador Powerball: Mezcla Perfecta</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            text-align: center; 
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f4f8; 
+            color: #333; 
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 { margin-top: 0; color: #1a365d; font-size: 24px; }
+        p.sub { color: #666; font-size: 14px; margin-bottom: 20px; }
+        .bolas-container { 
+            display: flex; 
+            justify-content: center; 
+            gap: 8px; 
+            margin: 25px 0; 
+            flex-wrap: wrap; 
+        }
+        .bola {
+            width: 50px; 
+            height: 50px; 
+            border-radius: 50%; 
+            background-color: white; 
+            border: 2px solid #ddd; 
+            color: #444;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 20px; 
+            font-weight: bold;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.08);
+        }
+        .bola-roja { background-color: #e63946; color: white; border-color: #d62828; }
+        .bola-frecuente { border-color: #2a9d8f; color: #2a9d8f; background-color: #f4fbf9; } 
+        
+        button {
+            width: 100%;
+            max-width: 280px;
+            padding: 16px; 
+            font-size: 18px; 
+            cursor: pointer; 
+            background-color: #2a9d8f;
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: bold; 
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px rgba(42, 157, 143, 0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active { background-color: #21867a; transform: scale(0.98); }
+        
+        p.nota { 
+            font-size: 12px; 
+            color: #777; 
+            margin-top: 25px; 
+            line-height: 1.4; 
+            padding: 0 10px;
+        }
+        .leyenda { 
+            display: flex; 
+            justify-content: center; 
+            gap: 15px; 
+            font-size: 12px; 
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Tu Jugada del Powerball</h2>
+        <p class="sub">Mezclando números salidores con pura suerte</p>
+        
+        <div class="leyenda">
+            <span><span class="punto" style="background-color: #2a9d8f;"></span> Frecuente</span>
+            <span><span class="punto" style="background-color: #ddd;"></span> Al Azar (1-69)</span>
+        </div>
+
+        <div class="bolas-container" id="resultado">
+            <div class="bola">-</div>
+            <div class="bola">-</div>
+            <div class="bola">-</div>
+            <div class="bola">-</div>
+            <div class="bola">-</div>
+            <div class="bola bola-roja">-</div>
+        </div>
+
+        <button onclick="generar()">¡Sacar los números!</button>
+        
+        <p class="nota">
+            Cada jugada combina de 2 a 3 números de la lista de más frecuentes con el resto al azar. La bola roja sale de su lista histórica. ¡Mucha suerte!
+        </p>
+    </div>
+
+    <script>
+        const blancasFrecuentes = [61, 32, 63, 21, 69, 23];
+        const rojasFrecuentes = [24, 18, 4, 21, 15];
+
+        function generar() {
+            let cantFrecuentes = Math.floor(Math.random() * 2) + 2; 
+            let cantRestantes = 5 - cantFrecuentes;
+
+            let mezcladasFrecuentes = [...blancasFrecuentes].sort(() => 0.5 - Math.random());
+            let elegidasBlancas = mezcladasFrecuentes.slice(0, cantFrecuentes);
+
+            let todosLosNumeros = Array.from({length: 69}, (_, i) => i + 1);
+            let numerosDisponibles = todosLosNumeros.filter(n => !elegidasBlancas.includes(n));
+
+            let mezcladasRestantes = numerosDisponibles.sort(() => 0.5 - Math.random());
+            let otrasElegidas = mezcladasRestantes.slice(0, cantRestantes);
+
+            let combinacionBlanca = [...elegidasBlancas, ...otrasElegidas].sort((a, b) => a - b);
+            let elegidaRoja = rojasFrecuentes[Math.floor(Math.random() * rojasFrecuentes.length)];
+
+            const contenedor = document.getElementById('resultado');
+            contenedor.innerHTML = ''; 
+
+            combinacionBlanca.forEach(num => {
+                let esFrecuente = blancasFrecuentes.includes(num);
+                let claseExtra = esFrecuente ? 'bola-frecuente' : '';
+                contenedor.innerHTML += `<div class="bola ${claseExtra}">${num}</div>`;
+            });
+            
+            contenedor.innerHTML += `<div class="bola bola-roja">${elegidaRoja}</div>`;
+        }
+    </script>
+</body>
+</html>
